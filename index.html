@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="전시회/박람회 전용 O2O 스마트 주문 및 사전등록 플랫폼 구축 — 프로젝트 제안서" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['SUIT Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -18px rgba(15, 23, 42, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; font-size: 16px; }
+    body {
+      font-family: 'SUIT Variable', sans-serif;
+      font-size: 1rem;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.06), transparent 48%);
+    }
+    .doc-content h1, .doc-content h2, .doc-content h3, .doc-content h4 {
+      color: rgb(15 23 42); font-weight: 700; letter-spacing: -0.01em;
+      line-height: 1.3; margin-top: 1.6em; margin-bottom: 0.7em;
+    }
+    .doc-content h1 { font-size: 2rem; margin-top: 0.2em; }
+    .doc-content h2 { font-size: 1.4rem; }
+    .doc-content h3 { font-size: 1.15rem; }
+    .doc-content p, .doc-content li {
+      color: rgb(51 65 85); line-height: 1.8; font-size: 1rem;
+    }
+    .doc-content p, .doc-content ul, .doc-content ol,
+    .doc-content table, .doc-content pre, .doc-content blockquote {
+      margin-bottom: 1rem;
+    }
+    .doc-content ul, .doc-content ol { padding-left: 1.2rem; }
+    .doc-content ul { list-style: disc; }
+    .doc-content ol { list-style: decimal; }
+    .doc-content table {
+      width: 100%; border-collapse: collapse;
+      border: 1px solid rgb(226 232 240); border-radius: 0.75rem;
+      overflow: hidden; font-size: 1rem;
+    }
+    .doc-content th, .doc-content td {
+      border: 1px solid rgb(226 232 240); padding: 0.7rem 0.8rem;
+      text-align: left; vertical-align: top;
+    }
+    .doc-content th {
+      background: rgb(248 250 252); color: rgb(30 41 59); font-weight: 600;
+    }
+    .doc-content pre, .doc-content code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .doc-content pre {
+      background: rgb(15 23 42); color: rgb(226 232 240);
+      padding: 1rem; border-radius: 0.75rem; overflow-x: auto;
+      font-size: 1rem; line-height: 1.65;
+    }
+    .doc-content p code, .doc-content li code,
+    .doc-content td code, .doc-content th code {
+      background: rgb(241 245 249); color: rgb(15 23 42);
+      border: 1px solid rgb(226 232 240); border-radius: 0.4rem;
+      padding: 0.08rem 0.4rem; font-size: 1em;
+    }
+    .doc-content blockquote {
+      border-left: 3px solid rgb(14 165 233); padding-left: 0.85rem;
+      color: rgb(71 85 105); background: rgb(240 249 255);
+      border-radius: 0.5rem; padding-top: 0.55rem; padding-bottom: 0.55rem;
+    }
+    .text-xs { font-size: 1rem !important; }
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0.6rem; top: 0.25rem; bottom: 0.25rem;
+      width: 2px; background: rgb(186 230 253);
+    }
+    .timeline-item { position: relative; margin-bottom: 1.75rem; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -1.65rem; top: 0.35rem;
+      width: 0.75rem; height: 0.75rem; border-radius: 50%;
+      background: rgb(2 132 199); border: 3px solid rgb(224 242 254);
+    }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    #sidebar-backdrop { display: none; }
+    #sidebar-backdrop.open { display: block; }
+    @media (max-width: 1023px) {
+      #sidebar { transform: translateX(-100%); transition: transform 0.2s ease; position: fixed; top: 0; left: 0; z-index: 40; height: 100vh; width: 80vw; max-width: 320px; }
+      #sidebar.open { transform: translateX(0); }
+    }
+  </style>
+  <title>전시회/박람회 전용 O2O 스마트 주문 및 사전등록 플랫폼 구축 — 프로젝트 제안서</title>
+</head>
+<body class="text-slate-800 font-sans antialiased">
+  <div class="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
+
+    <header class="mb-6 rounded-2xl border border-slate-200/70 bg-white/85 px-5 py-3 shadow-soft backdrop-blur">
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="sidebar-toggle" class="lg:hidden inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700 hover:border-sky-300 hover:text-sky-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          메뉴
+        </button>
+        <a href="#home" class="inline-flex items-center shrink-0 text-sm font-bold tracking-tight text-slate-800">
+          프로젝트 제안서
+        </a>
+        <div class="hidden sm:block ml-auto text-right">
+          <p class="text-sm font-semibold tracking-[0.04em] text-sky-700/90">전시회/박람회 전용 O2O 스마트 주문 및 사전등록 플랫폼</p>
+          <p class="text-xs text-slate-400">프로젝트 제안서</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 lg:hidden" onclick="closeSidebar()"></div>
+      <aside id="sidebar" class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-soft backdrop-blur lg:sticky lg:top-6 lg:h-[calc(100vh-4rem)] lg:overflow-auto">
+        <nav id="nav" class="space-y-1">
+          <a href="#home" data-page="home" class="nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700">홈</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">제안서</p>
+          <a href="#overview" data-page="overview" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">프로젝트 소개</a>
+          <a href="#estimate" data-page="estimate" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">견적서</a>
+          <a href="#manday" data-page="manday" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">공수계산서</a>
+          <a href="#prd" data-page="prd" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">PRD</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">일정 & 경험</p>
+          <a href="#timeline" data-page="timeline" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">일정 제안</a>
+          <a href="#portfolio" data-page="portfolio" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">유사 프로젝트 경험</a>
+        </nav>
+      </aside>
+
+      <main class="min-w-0">
+
+        <!-- PAGE: Home -->
+        <div id="page-home" class="page-section active space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-6 shadow-soft backdrop-blur md:p-8">
+            <p class="mb-2 text-xs font-semibold tracking-[0.2em] text-sky-700/80">프로젝트 제안서</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">전시회/박람회 전용 O2O 스마트 주문 및 사전등록 플랫폼 구축</h1>
+            <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">킨텍스·코엑스 등 전시회 현장의 종이 주문서를 모바일 QR 주문/결제로 전환하는 O2O 커머스 플랫폼을 관람객 앱 · 참가업체 웹+앱 · 주관사 어드민 3개 사용자 그룹 기준으로 통합 구축합니다. 행사 기간 단기 트래픽 폭주에 대응하는 AWS 오토스케일링 아키텍처와 결제 PG·정산·알림톡 연동까지 120일 내 완성하는 것을 목표로 합니다.</p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">45,000,000원 (VAT 별도)</span>
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">120일</span>
+              <span class="inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-amber-700">O2O 커머스 · 중개ㆍ매칭 플랫폼</span>
+              <a href="https://www.wishket.com/project/155239/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-500 transition hover:border-sky-300 hover:text-sky-700">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                원본 공고
+              </a>
+            </div>
+          </div>
+
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <a href="#overview" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">소개</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">프로젝트 소개</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">3개 사용자 그룹 분석, 핵심 요구사항, 트래픽 스파이크 대응 전략</p>
+            </a>
+            <a href="#estimate" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">비용</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">견적서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기획/디자인/앱/웹/백엔드/인프라/QA 항목별 비용 산출</p>
+            </a>
+            <a href="#manday" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">공수</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">공수계산서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">관람객 앱·참가업체 웹·주관사 어드민 기능별 M/D 산출</p>
+            </a>
+            <a href="#prd" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">기획</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">PRD</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">사용자 유형, 기능 요구사항, QR 주문 동선, 비기능 요구사항</p>
+            </a>
+            <a href="#timeline" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">일정</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">일정 제안</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">4주차 기획/디자인 → 8주차 개발 → 10주차 결제·QR → 12주차 마켓 등록</p>
+            </a>
+            <a href="#portfolio" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">경험</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">유사 프로젝트 경험</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">O2O 예약·결제, 멀티테넌트 SaaS, 매칭/QR 디스커버리, PG/정산</p>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">3</p>
+              <p class="mt-1 text-sm text-slate-500">사용자 그룹</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">4</p>
+              <p class="mt-1 text-sm text-slate-500">멀티 플랫폼 (iOS/Android/Web/Admin)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">120일</p>
+              <p class="mt-1 text-sm text-slate-500">총 개발 기간</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">13+</p>
+              <p class="mt-1 text-sm text-slate-500">유사 수행 경험</p>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">각 메뉴를 클릭하시면 상세 내용을 확인하실 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- PAGE: 프로젝트 소개 -->
+        <div id="page-overview" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>프로젝트 소개</h1>
+              <blockquote>전시회/박람회 현장의 종이 주문서를 모바일 QR 주문·결제로 전환하여 관람객 개인정보 보호와 주문 편의성을 동시에 확보하고, 참가업체에게는 효율적인 주문·배송·정산 시스템을 제공하는 O2O 커머스 플랫폼입니다.</blockquote>
+
+              <h2>프로젝트 개요</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td><a href="https://www.wishket.com/project/155239/" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline decoration-sky-300 hover:decoration-sky-500">전시회/박람회 전용 O2O 스마트 주문 및 사전등록 플랫폼 구축</a></td></tr>
+                <tr><td>카테고리</td><td>O2O 커머스 · 중개ㆍ매칭 플랫폼 · 입점몰 · 모바일 앱(iOS/Android) + PC Web</td></tr>
+                <tr><td>제안 금액</td><td>45,000,000원 (VAT 별도)</td></tr>
+                <tr><td>제안 기간</td><td>120일 (계약 체결 즉시 착수)</td></tr>
+                <tr><td>핵심 기술</td><td>React Native · Next.js · NestJS · PostgreSQL · Redis · AWS (ECS Fargate Auto Scaling, ALB, CloudFront)</td></tr>
+              </table>
+
+              <h2>핵심 요구사항 분석</h2>
+              <ul>
+                <li><strong>관람객 앱(iOS/Android)</strong> — 간편 회원가입, 배송정보 사전 등록, 전시회 사전등록·모바일 QR 입장권, 부스 상품 QR 스캔→상세, 장바구니, 신용카드·간편결제, 주문/배송 조회, 별점/리뷰</li>
+                <li><strong>참가업체 웹+앱</strong> — 가입(주관사 승인 대기), 상품/재고 등록·관리, 실시간 주문 확인, 결제 취소/환불, 주문자 엑셀 다운로드, 운송장 일괄 등록, 리뷰 답변, 매출 통계/정산</li>
+                <li><strong>주관사 / 최고관리자 웹</strong> — 행사 등록·관리, 사전등록 통계, 참가업체 승인·상품 모니터링, 전체 결제/매출 모니터링, 정산 관리, 공지·배너·푸시/알림톡</li>
+                <li><strong>결제 PG 연동</strong> — 신용카드 + 간편결제(카카오페이/네이버페이/토스페이 등), 부분 취소/환불, 가맹점 정산 분배</li>
+                <li><strong>트래픽 스파이크 대응</strong> — 전시회 기간 단기 트래픽 폭주에 견디는 AWS 오토스케일링 아키텍처 (ECS Fargate + ALB + RDS Read Replica + ElastiCache)</li>
+                <li><strong>현장 네트워크 불안정 대응</strong> — 비회원 QR 간편 주문 동선 + 모바일 웹앱 병행 + 결제 프로세스 경량화 + 결제 멱등성 보장</li>
+              </ul>
+
+              <h2>제안 포인트</h2>
+              <ol>
+                <li><strong>O2O 커머스 + 멀티테넌트 + 결제/정산 동시 경험</strong> — 본 프로젝트의 3대 도메인 요구(O2O 예약·결제, 다자 사용자 그룹 SaaS, PG/가상계좌 기반 정산)를 각각 상용 출시까지 진행한 수행 이력을 한 팀이 보유</li>
+                <li><strong>설치 허들 최소화를 위한 하이브리드 전략</strong> — 부스 QR 스캔 시점에 비회원도 모바일 웹앱에서 즉시 결제 가능한 동선을 기본 제공하고, 재방문 사용자는 네이티브 앱(푸시/리워드)으로 유도하는 듀얼 트랙 설계</li>
+                <li><strong>트래픽 스파이크 대비 인프라 설계</strong> — AWS ECS Fargate 오토스케일링 + ALB + RDS Read Replica + ElastiCache Redis 캐싱 + CloudFront 정적 자산 캐싱 + 결제 큐 분리(SQS)로 행사 개막 직후 동시 접속·결제 부하 분산</li>
+                <li><strong>QR 단일 진입 동선 표준화</strong> — 입장권 QR, 부스 상품 QR, 주문 결제 QR을 동일한 딥링크 스킴(`hbo://`)으로 통합하여 현장 운영 직원 학습 비용 최소화</li>
+                <li><strong>120일 일정 준수를 위한 단계별 분할 납품</strong> — 핵심 결제·QR·사전등록은 10주차에 1차 오픈 가능 상태로 마무리하고, 매출 통계·리뷰 답변·알림 자동화 등 비핵심은 11~12주차에 점진 출시</li>
+              </ol>
+
+              <h2>사용 기술 및 툴</h2>
+              <h3>개발 기술</h3>
+              <div class="flex flex-wrap gap-2 not-prose mb-4">
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">React Native</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">TypeScript</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Next.js</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">React</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">NestJS</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">PostgreSQL</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Redis</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">AWS ECS Fargate</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">AWS ALB · CloudFront</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">AWS SQS</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Docker</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Firebase FCM</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">카카오 알림톡</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">PG (이니시스/토스페이먼츠)</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">간편결제 (카카오·네이버·토스)</span>
+              </div>
+              <h3>협업 및 커뮤니케이션</h3>
+              <div class="flex flex-wrap gap-2 not-prose">
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Slack / 카카오톡</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Zoom / Google Meet</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Notion / Google Docs</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">GitHub Issues / Linear</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Figma</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 견적서 -->
+        <div id="page-estimate" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>견적서</h1>
+              <blockquote>본 견적은 공고 [과업 범위]와 [상세 기능 요구 사항]을 기반으로 산출하였습니다. 결제 PG 가입비, 서버 호스팅, 알림톡 발송 비용 등 클라이언트 실비 부담 항목은 포함되지 않았습니다.</blockquote>
+
+              <h2>견적 요약</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td>전시회/박람회 전용 O2O 스마트 주문 및 사전등록 플랫폼 구축</td></tr>
+                <tr><td>제안 금액</td><td><strong>45,000,000원 (VAT 별도)</strong></td></tr>
+                <tr><td>제안 기간</td><td>120일</td></tr>
+                <tr><td>견적 유효기간</td><td>제안일로부터 30일</td></tr>
+              </table>
+
+              <h2>상세 견적 내역</h2>
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>항목</th><th>수량</th><th>비고</th><th>금액 (원)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>기획</td><td>요구사항 정의, IA, 화면 기획서(스토리보드), ERD, API 명세서</td><td>1식</td><td>관람객 앱 / 참가업체 웹+앱 / 주관사 어드민 3종</td><td>5,000,000</td></tr>
+                  <tr><td>UI/UX 디자인</td><td>Figma 기반 앱·웹 디자인 시스템 및 화면 디자인</td><td>1식</td><td>앱 약 30화면 + 웹 어드민 2종 약 40화면</td><td>6,000,000</td></tr>
+                  <tr><td>프론트엔드 앱</td><td>iOS/Android 크로스플랫폼(React Native) 관람객 앱</td><td>1식</td><td>회원, 사전등록·QR입장권, 상품/장바구니/결제, 주문조회, 리뷰</td><td>10,500,000</td></tr>
+                  <tr><td>프론트엔드 웹</td><td>참가업체 입점몰 + 주관사 어드민 + 모바일 웹앱(QR 비회원 결제)</td><td>1식</td><td>Next.js + React 기반, 반응형</td><td>7,500,000</td></tr>
+                  <tr><td>백엔드</td><td>회원/행사/상품/주문/결제/정산/리뷰/푸시 API + DB 스키마</td><td>1식</td><td>NestJS + PostgreSQL + Redis, 약 80~100 엔드포인트</td><td>10,500,000</td></tr>
+                  <tr><td>인프라/DevOps</td><td>AWS 오토스케일링 아키텍처, CI/CD, 모니터링</td><td>1식</td><td>ECS Fargate, ALB, RDS, ElastiCache, CloudFront, SQS, CloudWatch</td><td>3,000,000</td></tr>
+                  <tr><td>QA/배포</td><td>통합 테스트, 부하 테스트, 앱 마켓(App Store/Google Play) 등록</td><td>1식</td><td>관람객/참가업체/주관사 시나리오 기반</td><td>2,500,000</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><th colspan="4">합계 (VAT 별도)</th><th>45,000,000</th></tr>
+                </tfoot>
+              </table>
+
+              <h2>산정 근거</h2>
+              <ul>
+                <li>공고 [과업 범위]의 4개 영역(기획/디자인 · 프론트엔드 · 백엔드 · 인프라)을 기준으로 단계별 비용을 분할 산정</li>
+                <li>유사 규모의 O2O 커머스(예약/결제/정산) 플랫폼 수행 경험을 기반으로 항목별 단가를 적용</li>
+                <li>크로스플랫폼 앱(React Native) + 멀티 테넌트 어드민 + PG 연동의 복합 난이도를 반영하되, 유사 경험에 따른 효율화 분을 단가에 선반영</li>
+                <li>1개월 무상 하자 보수 비용은 본 견적에 포함</li>
+              </ul>
+
+              <h2>포함 사항</h2>
+              <ul>
+                <li>관람객 앱(iOS/Android) · 참가업체 웹+앱 · 주관사 어드민 · 모바일 웹앱(비회원 QR 결제) 소스 코드 전체 이관</li>
+                <li>Figma 디자인 원본 파일</li>
+                <li>요구사항 정의서, 화면 기획서(스토리보드), 시스템 아키텍처/ERD, API 명세서, 관리자 매뉴얼</li>
+                <li>1개월 무상 하자 보수</li>
+                <li>AWS 인프라 1회 세팅 및 배포 (계정은 클라이언트 소유)</li>
+                <li>App Store / Google Play 1회 등록 지원</li>
+              </ul>
+
+              <h2>불포함 사항 (클라이언트 실비 부담)</h2>
+              <ul>
+                <li>결제 PG 가입비, 카드사 수수료, 가상계좌 수수료</li>
+                <li>AWS 서버 호스팅 비용, 도메인 비용, SSL 인증서</li>
+                <li>카카오 알림톡 발송 비용, FCM 푸시 외 유료 채널 비용</li>
+                <li>App Store · Google Play 개발자 계정 등록비</li>
+                <li>하자 보수 기간(1개월) 이후 유지보수 — 별도 월 단위 계약 협의</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 공수계산서 -->
+        <div id="page-manday" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>공수계산서</h1>
+              <blockquote>관람객 앱 · 참가업체 웹+앱 · 주관사 어드민의 기능별 개발 공수(Man-Day)를 산출하여 일정과 비용의 근거를 제시합니다.</blockquote>
+
+              <h2>공수 요약</h2>
+              <table>
+                <tr><th>구분</th><th>공수 (M/D)</th><th>비율</th></tr>
+                <tr><td>기획/설계</td><td>15</td><td>10%</td></tr>
+                <tr><td>UI/UX 디자인</td><td>18</td><td>12%</td></tr>
+                <tr><td>프론트엔드 앱 (RN)</td><td>30</td><td>21%</td></tr>
+                <tr><td>프론트엔드 웹 (참가업체/주관사/모바일웹)</td><td>22</td><td>15%</td></tr>
+                <tr><td>백엔드 + DB</td><td>41</td><td>28%</td></tr>
+                <tr><td>인프라/DevOps</td><td>8</td><td>5%</td></tr>
+                <tr><td>QA/배포</td><td>12</td><td>8%</td></tr>
+                <tr><th>합계</th><th>146 M/D</th><th>100%</th></tr>
+              </table>
+
+              <h2>기능별 상세 공수</h2>
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>세부 기능</th><th>담당</th><th>M/D</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td rowspan="3">기획/설계</td><td>3개 사용자 그룹 IA · 화면 기획 · 사용자 플로우</td><td>기획</td><td>7</td></tr>
+                  <tr><td>ERD · API 명세서</td><td>기획/BE</td><td>5</td></tr>
+                  <tr><td>QR/딥링크/결제 동선 설계</td><td>기획</td><td>3</td></tr>
+                  <tr><td rowspan="2">UI/UX 디자인</td><td>디자인 시스템(컬러/타이포/컴포넌트)</td><td>디자인</td><td>4</td></tr>
+                  <tr><td>관람객 앱(약 30화면) + 어드민 2종(약 40화면) 디자인</td><td>디자인</td><td>14</td></tr>
+                  <tr><td rowspan="6">관람객 앱 (RN)</td><td>회원가입/로그인/소셜 로그인/SMS 인증</td><td>FE 앱</td><td>4</td></tr>
+                  <tr><td>전시회 사전등록 · 모바일 QR 입장권 발급/표시</td><td>FE 앱</td><td>5</td></tr>
+                  <tr><td>전시회/참가업체/상품 목록·검색·필터</td><td>FE 앱</td><td>5</td></tr>
+                  <tr><td>부스 QR 스캔 · 상품 상세 딥링크 진입</td><td>FE 앱</td><td>4</td></tr>
+                  <tr><td>장바구니 · 신용카드/간편결제 · 주문 내역</td><td>FE 앱</td><td>7</td></tr>
+                  <tr><td>배송 조회 · 별점/리뷰 작성 · 푸시 수신</td><td>FE 앱</td><td>5</td></tr>
+                  <tr><td rowspan="4">웹 (참가업체/주관사/모바일웹)</td><td>참가업체 입점몰: 가입·상품/재고·주문/환불·운송장·리뷰답변·정산</td><td>FE 웹</td><td>10</td></tr>
+                  <tr><td>주관사 어드민: 행사·승인·통계·정산·푸시/알림톡</td><td>FE 웹</td><td>7</td></tr>
+                  <tr><td>모바일 웹앱(비회원 QR 결제 동선)</td><td>FE 웹</td><td>3</td></tr>
+                  <tr><td>공통 디자인 시스템·반응형</td><td>FE 웹</td><td>2</td></tr>
+                  <tr><td rowspan="7">백엔드 + DB</td><td>인증(JWT/Refresh) · 회원/배송정보 사전등록</td><td>BE</td><td>5</td></tr>
+                  <tr><td>행사 · 사전등록(QR 입장권) · 통계</td><td>BE</td><td>5</td></tr>
+                  <tr><td>참가업체/상품/재고/카테고리</td><td>BE</td><td>6</td></tr>
+                  <tr><td>주문/장바구니/결제(PG 연동·멱등성)/취소·환불</td><td>BE</td><td>10</td></tr>
+                  <tr><td>정산 엔진(가맹점별 분배, 일/주 단위 마감)</td><td>BE</td><td>7</td></tr>
+                  <tr><td>리뷰/공지/배너/푸시/알림톡 발송 큐</td><td>BE</td><td>5</td></tr>
+                  <tr><td>DB 스키마 · 인덱스 · Redis 캐시 전략</td><td>BE</td><td>3</td></tr>
+                  <tr><td rowspan="2">인프라/DevOps</td><td>AWS 오토스케일링 아키텍처 구성(ECS Fargate, ALB, RDS, ElastiCache, SQS, CloudFront)</td><td>DevOps</td><td>5</td></tr>
+                  <tr><td>CI/CD(GitHub Actions) · 모니터링(CloudWatch/Sentry)</td><td>DevOps</td><td>3</td></tr>
+                  <tr><td rowspan="3">QA/배포</td><td>3개 사용자 그룹 통합 시나리오 테스트</td><td>QA</td><td>5</td></tr>
+                  <tr><td>결제·환불·정산 회귀 테스트, 부하 테스트(트래픽 스파이크)</td><td>QA</td><td>4</td></tr>
+                  <tr><td>App Store · Google Play 등록 / 운영 배포</td><td>QA/DevOps</td><td>3</td></tr>
+                </tbody>
+              </table>
+
+              <h2>산정 기준</h2>
+              <ul>
+                <li>1 M/D = 8시간 기준 (1인 1일 작업량)</li>
+                <li>주 5일 근무 기준, 버퍼 10~15% 포함</li>
+                <li>유사 프로젝트(O2O 예약·결제, 멀티테넌트 SaaS, PG/정산) 수행 경험에 따른 효율적 개발 반영</li>
+                <li>120일 일정 내 안정적 납품을 위해 핵심 결제·QR·사전등록은 1차 분리 납품 가능</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: PRD -->
+        <div id="page-prd" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>PRD (Product Requirements Document)</h1>
+              <blockquote>본 PRD는 공고 [상세 기능 요구 사항]을 기반으로 작성되었으며, 미팅 시 클라이언트 아이디어 스케치 및 종이 주문서 양식을 반영하여 확정합니다.</blockquote>
+
+              <h2>1. 프로젝트 배경 및 목적</h2>
+              <p>킨텍스·코엑스 등 전시회/박람회 현장에서 관람객이 종이 주문서에 주소·연락처를 수기로 기입하고 참가업체가 행사 종료 후 일괄 발송하는 현행 방식은 (1) 개인정보 유출, (2) 주문서 분실, (3) 수기 입력 오류 등 구조적 문제가 있습니다. 본 프로젝트는 모바일 앱 + 웹 기반의 스마트 주문 시스템으로 전환하여 안전하고 편리한 전시회 거래 문화를 정착시키는 것을 목표로 합니다.</p>
+
+              <h2>2. 사용자 정의</h2>
+              <table>
+                <thead>
+                  <tr><th>사용자 유형</th><th>설명</th><th>주요 기능</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>관람객</td><td>전시회 방문 일반 소비자 (iOS/Android 앱 + 모바일 웹앱)</td><td>회원가입, 배송정보 사전등록, 사전등록 QR 입장권, 부스 상품 QR 스캔, 장바구니/결제, 주문조회, 리뷰</td></tr>
+                  <tr><td>참가업체</td><td>전시회 부스를 운영하는 판매자 (PC Web + 모바일 앱)</td><td>주관사 승인 후 가입, 상품/재고 등록, 실시간 주문, 결제 취소/환불, 운송장 일괄 등록, 리뷰 답변, 매출 통계/정산</td></tr>
+                  <tr><td>주관사</td><td>전시회 행사 주최/운영사 (PC Web)</td><td>행사 등록·관리, 사전등록 통계, 참가업체 가입 승인, 상품 모니터링, 매출 모니터링, 정산 관리, 공지/배너/푸시/알림톡</td></tr>
+                  <tr><td>최고관리자</td><td>플랫폼 운영자 (PC Web)</td><td>전체 매출 · 결제 모니터링, 주관사/참가업체 마스터 관리, 시스템 설정</td></tr>
+                </tbody>
+              </table>
+
+              <h2>3. 기능 요구사항</h2>
+
+              <h3>3.1 관람객 (앱 + 모바일 웹앱)</h3>
+              <ul>
+                <li><strong>[필수]</strong> 간편 회원가입(이메일/소셜 — 카카오/네이버/Apple), SMS 본인 인증</li>
+                <li><strong>[필수]</strong> 배송정보(주소, 연락처) 사전 등록 및 다중 주소 관리</li>
+                <li><strong>[필수]</strong> 전시회 사전등록 신청 → 모바일 QR 입장권 발급 (오프라인 보기 지원)</li>
+                <li><strong>[필수]</strong> 전시회별 참가업체/상품 목록·검색·카테고리·필터</li>
+                <li><strong>[필수]</strong> 부스 상품 QR 스캔 → 상품 상세 페이지 즉시 진입 (딥링크/유니버설 링크)</li>
+                <li><strong>[필수]</strong> 장바구니, 신용카드 결제, 간편결제(카카오페이/네이버페이/토스페이), 주문 내역 조회</li>
+                <li><strong>[필수]</strong> 배송 상태 확인(운송장 추적), 별점/리뷰 작성</li>
+                <li><strong>[필수]</strong> 비회원 QR 간편 주문(모바일 웹앱) — 부스 QR 스캔 즉시 결제 가능, 회원 전환 유도</li>
+                <li><strong>[선택]</strong> 푸시 알림(주문/배송/이벤트), 즐겨찾기, 검색 히스토리</li>
+              </ul>
+
+              <h3>3.2 참가업체 (PC Web + 모바일 앱)</h3>
+              <ul>
+                <li><strong>[필수]</strong> 업체 회원가입 → 주관사 승인 대기 → 승인 후 입점</li>
+                <li><strong>[필수]</strong> 상품 등록/수정/삭제: 이미지 다중, 상세설명, 옵션, 가격, 재고</li>
+                <li><strong>[필수]</strong> 실시간 주문 내역, 주문 상태 변경, 결제 취소/환불 처리</li>
+                <li><strong>[필수]</strong> 주문자 목록 엑셀 다운로드, 운송장 번호 일괄 등록(엑셀 업로드)</li>
+                <li><strong>[필수]</strong> 자사 상품 리뷰 조회 및 답변 작성</li>
+                <li><strong>[필수]</strong> 매출 통계(일/주/월), 정산 내역 조회</li>
+                <li><strong>[선택]</strong> 신규 주문 모바일 푸시 알림 수신, 모바일에서 주문 처리</li>
+              </ul>
+
+              <h3>3.3 주관사 / 최고관리자 (PC Web)</h3>
+              <ul>
+                <li><strong>[필수]</strong> 신규 전시회 등록 및 관리(기간/장소/배너/카테고리)</li>
+                <li><strong>[필수]</strong> 관람객 사전등록 내역 관리 및 통계 확인(연령/성별/지역/유입)</li>
+                <li><strong>[필수]</strong> 참가업체 가입 승인 워크플로우, 등록 상품 모니터링</li>
+                <li><strong>[필수]</strong> 플랫폼 전체 결제/매출 모니터링, 참가업체별 정산 관리(자동 계산 + 수기 보정)</li>
+                <li><strong>[필수]</strong> 공지사항·배너·푸시 알림/알림톡 발송 관리 (예약 발송 포함)</li>
+                <li><strong>[선택]</strong> 부정 거래 탐지, 리뷰 신고 처리</li>
+              </ul>
+
+              <h2>4. 비기능 요구사항</h2>
+              <table>
+                <thead>
+                  <tr><th>항목</th><th>요구사항</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>성능 (트래픽 스파이크)</td><td>전시회 개막 직후 동시 접속 폭주 대응 — ECS Fargate 오토스케일링, ALB, RDS Read Replica, ElastiCache Redis 캐시, CloudFront, SQS 비동기 처리</td></tr>
+                  <tr><td>응답 시간</td><td>주요 API p95 300ms 이내, 결제 API 1초 이내</td></tr>
+                  <tr><td>보안</td><td>HTTPS 전구간, JWT + Refresh, 개인정보 암호화 저장(주소/연락처), 결제 위변조 방지(서버 검증·웹훅 서명 검증), 멱등성 키 기반 중복 결제 방지</td></tr>
+                  <tr><td>가용성</td><td>전시회 기간 99.9% 가동, Blue/Green 무중단 배포, 결제 큐(SQS) 격리로 장애 전파 차단</td></tr>
+                  <tr><td>사용성 (현장 네트워크)</td><td>결제 프로세스 경량화(필수 필드만), 비회원 QR 간편 주문 동선, 오프라인 QR 입장권 표시</td></tr>
+                  <tr><td>접근성</td><td>모바일 우선, 시니어 친화 큰 글씨 옵션, 한글 우선(향후 영문 확장 고려)</td></tr>
+                  <tr><td>로그/모니터링</td><td>CloudWatch + Sentry, 결제·정산 감사 로그 별도 보관</td></tr>
+                </tbody>
+              </table>
+
+              <h2>5. 기술 제약사항</h2>
+              <ul>
+                <li>크로스플랫폼 앱: React Native (공고에 React Native, Flutter 등 제안 요망 — 운영/배포 안정성 측면에서 RN 권장, 미팅 시 협의 가능)</li>
+                <li>웹: Next.js 14 + React 18 + TypeScript</li>
+                <li>백엔드: NestJS 10 + TypeScript + PostgreSQL 15 + Redis 7</li>
+                <li>인프라: AWS (ECS Fargate, ALB, RDS, ElastiCache, SQS, CloudFront, S3, Route53, ACM)</li>
+                <li>결제 PG: 이니시스 또는 토스페이먼츠 중 1종 (간편결제 4종 포함) — 미팅 시 클라이언트 PG 계약 상황 확인 후 확정</li>
+                <li>알림: Firebase FCM(푸시) + 카카오 비즈메시지(알림톡) — 알림톡 발송 비용은 클라이언트 부담</li>
+                <li>스토어 등록: App Store / Google Play (클라이언트 개발자 계정 사용)</li>
+              </ul>
+
+              <h2>6. 범위 외 사항 (Out of Scope)</h2>
+              <ul>
+                <li>온라인 광고 운영/마케팅 자동화 (별도 모듈)</li>
+                <li>오프라인 키오스크 하드웨어 연동(부스 단말기)</li>
+                <li>다국어(영문/중문) — MVP 이후 단계로 협의</li>
+                <li>실시간 채팅(관람객↔참가업체) — 1차 범위에서는 리뷰/답변 중심</li>
+                <li>대시보드용 BI 시각화 고도화(Looker/Metabase 등) — 기본 통계는 자체 제공</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 일정 제안 -->
+        <div id="page-timeline" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>일정 제안</h1>
+              <blockquote>총 120일 기준, 공고에 명시된 4주차 기획/디자인 완료 · 8주차 개발 완료 · 10주차 결제·QR 완료 · 12주차 통합 테스트 및 마켓 등록 마일스톤을 그대로 반영하여 단계별 산출물을 제안합니다.</blockquote>
+
+              <h2>전체 일정 요약</h2>
+              <table>
+                <thead>
+                  <tr><th>단계</th><th>기간</th><th>주요 산출물</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Phase 1: 기획 & 디자인</td><td>Day 1–28 (W1–W4)</td><td>요구사항 정의서, 화면 기획서(스토리보드), Figma 디자인, ERD, API 명세서, 시스템 아키텍처</td></tr>
+                  <tr><td>Phase 2: 앱/웹 프론트엔드 & API 개발</td><td>Day 29–56 (W5–W8)</td><td>관람객 앱·참가업체 웹·주관사 어드민·모바일 웹앱 1차 구현, 회원/상품/주문 API</td></tr>
+                  <tr><td>Phase 3: 결제 연동 & QR 기능</td><td>Day 57–70 (W9–W10)</td><td>PG 연동(신용카드/간편결제), 부스 상품/입장권 QR, 정산 엔진, 알림톡/푸시</td></tr>
+                  <tr><td>Phase 4: 통합 테스트 & 마켓 등록</td><td>Day 71–90 (W11–W12)</td><td>3개 사용자 그룹 통합 시나리오, 부하 테스트, App Store/Google Play 등록</td></tr>
+                  <tr><td>Phase 5: 안정화 & 하자 보수</td><td>Day 91–120 (W13–W16)</td><td>운영 모니터링, 잔여 이슈 대응, 1개월 무상 하자 보수, 운영 매뉴얼 인계</td></tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <h2 class="mb-4 text-sm font-semibold tracking-[0.14em] text-slate-500">상세 타임라인</h2>
+            <div class="timeline">
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 1</p>
+                <h4 class="text-base font-semibold text-slate-900">기획 & 디자인</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 1–28 (W1–W4)</p>
+                <p class="text-sm leading-7 text-slate-600">3개 사용자 그룹 IA 설계, 화면 기획서, ERD/API 명세서, Figma 디자인 시스템 및 화면 디자인, AWS 아키텍처 다이어그램</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 요구사항 정의서, 화면 기획서(스토리보드), Figma 원본, ERD, API 명세서, 시스템 아키텍처</li>
+                  <li>체크포인트(D28): 기획/디자인 완료 승인</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 2</p>
+                <h4 class="text-base font-semibold text-slate-900">앱/웹 프론트엔드 & API 개발</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 29–56 (W5–W8)</p>
+                <p class="text-sm leading-7 text-slate-600">관람객 앱(RN), 참가업체 입점몰, 주관사 어드민, 모바일 웹앱(비회원 결제 동선) 1차 구현. 회원/상품/주문/리뷰 API 및 DB 스키마 완성.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 앱/웹 1차 빌드, API 명세 v1.0, DB 스키마 적용본</li>
+                  <li>체크포인트(D56): 앱/웹 프론트엔드 및 API 개발 완료</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 3</p>
+                <h4 class="text-base font-semibold text-slate-900">결제 연동 & QR 기능</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 57–70 (W9–W10)</p>
+                <p class="text-sm leading-7 text-slate-600">PG(이니시스/토스페이먼츠) 연동, 간편결제 4종, 부분 취소/환불, 가맹점 정산 엔진, 부스 상품 QR + 입장권 QR, 알림톡/푸시.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 결제·환불·정산 기능, QR 스캔→상세 동선, 알림 채널</li>
+                  <li>체크포인트(D70): 결제 연동 및 QR 기능 구현 완료</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 4</p>
+                <h4 class="text-base font-semibold text-slate-900">통합 테스트 & 마켓 등록</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 71–90 (W11–W12)</p>
+                <p class="text-sm leading-7 text-slate-600">관람객/참가업체/주관사 통합 시나리오 테스트, 부하 테스트(트래픽 스파이크 시뮬레이션), App Store / Google Play 등록, 운영 모니터링 셋업.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 통합 테스트 리포트, 부하 테스트 리포트, 앱 마켓 등록 완료, 운영 매뉴얼</li>
+                  <li>체크포인트(D90): 통합 테스트 및 앱 마켓 등록 완료 — 최종 오픈</li>
+                </ul>
+              </div>
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 5</p>
+                <h4 class="text-base font-semibold text-slate-900">안정화 & 1개월 하자 보수</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 91–120 (W13–W16)</p>
+                <p class="text-sm leading-7 text-slate-600">운영 모니터링, 잔여 이슈 대응, 1개월 무상 하자 보수, 월 단위 유지보수 협의 및 인수인계.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 운영 리포트, 잔여 이슈 트래커, 인수인계 문서</li>
+                  <li>체크포인트(D120): 프로젝트 종료, 유지보수 전환</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h2>마일스톤 체크포인트</h2>
+              <table>
+                <thead>
+                  <tr><th>마일스톤</th><th>시점</th><th>검수 기준</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>M1: 기획·디자인 완료</td><td>Day 28 (4주차)</td><td>요구사항 정의서, 화면 기획서, Figma 디자인, ERD/API 명세 승인</td></tr>
+                  <tr><td>M2: 앱/웹 1차 개발 완료</td><td>Day 56 (8주차)</td><td>관람객 앱·참가업체 웹·주관사 어드민 핵심 화면 구동, API 시연</td></tr>
+                  <tr><td>M3: 결제 & QR 완료</td><td>Day 70 (10주차)</td><td>실결제 시연, QR 스캔→결제 완료, 정산 데이터 정합성 검증</td></tr>
+                  <tr><td>M4: 통합 테스트 & 마켓 등록</td><td>Day 90 (12주차)</td><td>3개 그룹 통합 시나리오 통과, 부하 테스트 통과, 앱 마켓 게재</td></tr>
+                  <tr><td>M5: 프로젝트 종료</td><td>Day 120</td><td>하자 보수 완료, 운영 인수인계 완료</td></tr>
+                </tbody>
+              </table>
+
+              <h2>커뮤니케이션 계획</h2>
+              <table>
+                <tr><th>항목</th><th>방식</th><th>주기</th></tr>
+                <tr><td>일일 진행 공유</td><td>Slack / 카카오톡</td><td>매일</td></tr>
+                <tr><td>주간 미팅</td><td>Zoom / Google Meet (서면 진행 보고서 동반)</td><td>주 1회</td></tr>
+                <tr><td>마일스톤 리뷰</td><td>화면 공유 시연 + 산출물 문서 인계</td><td>마일스톤 도달 시</td></tr>
+                <tr><td>이슈 트래킹</td><td>GitHub Issues / Linear</td><td>상시</td></tr>
+                <tr><td>결제·정산 정책 협의</td><td>대면/원격 워크숍</td><td>Phase 1, Phase 3 진입 시</td></tr>
+              </table>
+            </article>
+          </div>
+        </div>
+
+        <!-- PAGE: 포트폴리오 -->
+        <div id="page-portfolio" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>유사 프로젝트 경험</h1>
+              <blockquote>본 프로젝트와 직접적으로 유사한 O2O 예약·결제, 멀티테넌트 SaaS, 매칭 플랫폼(QR/근거리), PG/정산 시스템 수행 경험을 소개합니다.</blockquote>
+            </article>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">13+</p>
+              <p class="mt-1 text-sm text-slate-500">완료/운영 프로젝트</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">5+</p>
+              <p class="mt-1 text-sm text-slate-500">O2O/예약/결제 도메인 경험</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">100%</p>
+              <p class="mt-1 text-sm text-slate-500">풀스택 참여율</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">크로스</p>
+              <p class="mt-1 text-sm text-slate-500">iOS · Android · Web 동시 출시</p>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">O2O · 예약 · 결제</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">Pilates App — 필라테스 프랜차이즈 관리 플랫폼</h3>
+              <p class="mt-1 text-sm text-slate-400">B2B2C 앱 / 건강·피트니스 / O2O · 4개월 (2019.09~2019.12)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>전국 필라테스 프랜차이즈 본사·지점·강사·회원을 위한 O2O 운영 플랫폼. 수업 예약, 강사 관리, 출결, 결제, CRM, 커뮤니티 등 8개 기능 모듈을 React Native 기반으로 Android · iOS · Web 3개 플랫폼에 동시 출시.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>실시간 수업 예약 · 결제 · 출결 관리</li>
+                  <li>강사·회원·관리자 3개 사용자 그룹별 어드민</li>
+                  <li>프랜차이즈 본사/지점 멀티테넌트 구조</li>
+                  <li>결제 PG 연동 + 정산 분배</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>3개 사용자 그룹(관람객/참가업체/주관사) × 멀티플랫폼(iOS/Android/Web) × 결제·정산 구조가 본 공고와 거의 동형 매핑됩니다. React Native 기반 크로스플랫폼 동시 출시 경험을 그대로 활용합니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">React Native</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">React</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Node.js</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">JavaScript</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">멀티테넌트 SaaS · 다중 사용자</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">Harmony Link — 시니어 주간보호 관리 플랫폼</h3>
+              <p class="mt-1 text-sm text-slate-400">B2B SaaS / 헬스케어 · 약 6개월 (2025)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>시니어 주간보호 센터를 위한 멀티테넌트 SaaS. 케어 로그, 투약 관리, 보호자 커뮤니케이션, 전자서명, AI 건강 분석 등을 Flutter 앱 + Next.js 웹 + NestJS 백엔드로 6개 플랫폼에 제공.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>멀티테넌트 아키텍처 (센터/직원/보호자 다자 사용자)</li>
+                  <li>140+ API 엔드포인트, 133K LOC 규모</li>
+                  <li>AWS CDK 기반 IaC 인프라 구축</li>
+                  <li>실시간 알림 · 푸시 · 전자서명</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>주관사/참가업체/관람객 등 다자 사용자 그룹과 권한 분리, AWS 클라우드 기반 멀티 플랫폼 운영, 실시간 푸시·알림 구조가 본 프로젝트의 어드민·푸시·알림톡 요구와 직접 매칭됩니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Flutter</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">React</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS CDK</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Docker</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">QR · 근거리 매칭 · 크로스플랫폼</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">Connectin — 디지털 명함 & 네트워킹 플랫폼</h3>
+              <p class="mt-1 text-sm text-slate-400">B2B 플랫폼 / 네트워킹 · 3개월 (2025.05~2025.08)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>오프라인 네트워킹 행사·전시회 환경을 가정한 디지털 명함·매칭 플랫폼. BLE 근거리 탐색, OCR 명함 스캔, Signal Protocol E2E 암호화, Zalo 슈퍼앱 연동을 Flutter + Next.js + Express 12개 마이크로서비스로 구축.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>QR/BLE 기반 근거리 디스커버리 → 즉시 프로필 진입</li>
+                  <li>41개 모바일 기능, 63 API 엔드포인트, 2,351 파일 규모</li>
+                  <li>오프라인 행사 현장 사용을 가정한 네트워크 불안정 대응</li>
+                  <li>마이크로서비스 아키텍처 · 권한 분리</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>오프라인 행사 현장에서의 QR/근거리 디스커버리 동선, 네트워크 불안정 환경 대응, 즉시 진입 딥링크 처리가 본 프로젝트 '부스 상품 QR 스캔 → 상세 즉시 이동'과 직접 일치합니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Flutter</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Next.js</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">React</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Express</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">TypeScript</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">PostgreSQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">마이크로서비스</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">PG 연동 · 정산 · 가상계좌</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">P2P Funding — P2P 크라우드펀딩 플랫폼</h3>
+              <p class="mt-1 text-sm text-slate-400">핀테크 / P2P 대출 · UI/UX 리뉴얼 (2019.12~2020.01)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>P2P 분할 투자, NICE KYC 본인 인증, 가상계좌 자동화(Seyfert/PayGate), 4종 대출 유형, 3 크론잡 기반 정산 자동화. 80+ 엔티티, 330+ API 패턴, 15+ 외부 API 연동.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>결제 PG · 가상계좌 자동화 · 정산 엔진</li>
+                  <li>NICE KYC 본인 인증 (CheckPlus, SafeKey, NPAC)</li>
+                  <li>크론잡 기반 정산/마감 자동화</li>
+                  <li>금융 규제 환경 운영 경험</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>본 공고 '결제 PG 연동 및 복잡한 정산 시스템 백엔드 개발 경험자' 자격 요건과 직결됩니다. 참가업체별 정산 분배, 부분 환불, 거래 감사 로그 등의 백엔드 설계 경험을 그대로 적용합니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Python</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Django</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MySQL</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">AWS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">PG/가상계좌</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NICE KYC</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">프로젝트에 대해 더 자세한 논의를 원하시면 미팅을 신청해 주세요.</p>
+          </div>
+        </div>
+
+        <div id="page-nav" class="mt-6 flex items-center justify-between gap-4" style="display:none;">
+          <a id="nav-prev" href="#home"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <span>
+              <span class="block text-xs text-slate-400">이전</span>
+              <span id="nav-prev-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">홈</span>
+            </span>
+          </a>
+          <a id="nav-next" href="#overview"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white text-right ml-auto">
+            <span>
+              <span class="block text-xs text-slate-400">다음</span>
+              <span id="nav-next-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">프로젝트 소개</span>
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-500">
+      &copy; 2026 &middot; 본 제안서는 전시회/박람회 전용 O2O 스마트 주문 및 사전등록 플랫폼 구축 프로젝트를 위해 작성되었습니다.
+    </footer>
+  </div>
+
+  <script>
+    const pages = ['home', 'overview', 'estimate', 'manday', 'prd', 'timeline', 'portfolio'];
+    const pageLabels = {
+      home: '홈', overview: '프로젝트 소개', estimate: '견적서',
+      manday: '공수계산서', prd: 'PRD', timeline: '일정 제안', portfolio: '유사 프로젝트 경험'
+    };
+
+    function navigate(pageId) {
+      if (!pages.includes(pageId)) pageId = 'home';
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.page === pageId) {
+          link.className = 'nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700';
+        } else {
+          link.className = 'nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        }
+      });
+      updatePageNav(pageId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeSidebar();
+    }
+
+    function updatePageNav(pageId) {
+      const nav = document.getElementById('page-nav');
+      const idx = pages.indexOf(pageId);
+      const prevBtn = document.getElementById('nav-prev');
+      const nextBtn = document.getElementById('nav-next');
+      const prevLabel = document.getElementById('nav-prev-label');
+      const nextLabel = document.getElementById('nav-next-label');
+
+      nav.style.display = (pageId === 'home') ? 'none' : 'flex';
+
+      if (idx > 0) {
+        prevBtn.href = '#' + pages[idx - 1];
+        prevLabel.textContent = pageLabels[pages[idx - 1]];
+        prevBtn.style.visibility = 'visible';
+      } else {
+        prevBtn.style.visibility = 'hidden';
+      }
+
+      if (idx < pages.length - 1) {
+        nextBtn.href = '#' + pages[idx + 1];
+        nextLabel.textContent = pageLabels[pages[idx + 1]];
+        nextBtn.style.visibility = 'visible';
+      } else {
+        nextBtn.style.visibility = 'hidden';
+      }
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
+    function handleHash() {
+      const hash = (location.hash || '#home').replace('#', '');
+      navigate(hash);
+    }
+    window.addEventListener('hashchange', handleHash);
+    window.addEventListener('DOMContentLoaded', handleHash);
+
+    document.getElementById('sidebar-toggle').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
